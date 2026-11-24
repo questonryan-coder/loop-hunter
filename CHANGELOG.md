@@ -1,5 +1,33 @@
 # Loop Hunter — Changelog
 
+## v1.10 — 2026-11-24 (weekly autopilot run) — funnel clarity + 12 new segments
+
+1. **Improve — game-over funnel clarity:** the result card now carries one
+   primary call to action directly under the Pro paragraph — a button
+   ("🎧 Start free at AuraFlow — Pro $9/mo unlocks everything", `id="pro-cta"`)
+   linking to auraflowfocus.com, with a plain line under it ("Free to start
+   at auraflowfocus.com. Pro is $9/mo and unlocks all 60+ soundscapes.").
+   Previously the funnel was a paragraph plus a plain text link list; the
+   next step is now one obvious tap. No claims changed, no prices changed.
+2. **Add — pool 56 → 68:** seg57–68 cut from three NEW published masters
+   never cut before — Mountain Stream ×4 (@300/1200/2100/3000s),
+   Harvest Cabin ×4 (@450/1350/2250/3150s) and Rolling Thunderstorm ×4
+   (@600/1500/2400/3300s), all hour-long AuraFlow soundscape sessions
+   (podcast ep010/ep011/ep012) — 10.0s, 128kbps, 0.4s fades,
+   non-overlapping windows, no source-seconds reused. `SEG_SOURCE`/
+   `SEG_DUR` extended; unlock shelf and stats now count 15 sessions.
+   Salience (same transient-contrast heuristic): all 12 are low
+   (stream/cabin/rolling-thunder washes — provenance in
+   `hidden_files/loop-hunter-salience/provenance.txt`), so rounds 1–2
+   fairness is untouched (22 highs preserved) and the new segments
+   deepen the harder rounds, exactly as the v1.6 rain/fireplace batch did.
+
+Verified: Node DOM/Audio-stub harness 78/78 (harness-v110.js — data
+consistency at 68, seg57–68 sources/durations/salience, funnel CTA marker,
+daily determinism ×4, pickVictim fairness, Timed/Drift E2E regressions,
+first-100 unlock line + OG + KONG + tip jar preserved); live recheck
+after push (see loop-hunter-log.jsonl).
+
 ## v1.9 — 2026-11-17 (owner-ordered, same EPIC pass) — KONG hosts + Drift backdrop slot
 
 Two additions on Queston's word the same evening — his new standing law:

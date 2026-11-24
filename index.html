@@ -302,6 +302,8 @@
       <p class="small" id="final-detail"></p>
       <p class="pb-line" id="pb-line" style="display:none;"></p>
       <p>This was <b>100% real AuraFlow audio</b> — cut from full AuraFlow sessions. The complete sessions live at <b>auraflowfocus.com</b>: Pro unlocks all 60+ soundscapes for sleep, focus &amp; calm — $9/mo.</p>
+      <p><a id="pro-cta" href="https://auraflowfocus.com" target="_blank" rel="noopener"><button class="subbtn">🎧 Start free at AuraFlow — Pro $9/mo unlocks everything</button></a></p>
+      <p class="small">Free to start at auraflowfocus.com. Pro is $9/mo and unlocks all 60+ soundscapes.</p>
       <p class="links">
         🎧 <a href="https://auraflowfocus.com" target="_blank" rel="noopener">auraflowfocus.com</a><br>
         ▶️ <a href="https://www.youtube.com/@AuraFlowSleep" target="_blank" rel="noopener">YouTube — @AuraFlowSleep</a><br>
@@ -340,15 +342,16 @@
     </div>
   </section>
 </main>
-<footer>Loop Hunter v1.9 · AuraFlow — original soundscapes for sleep, focus &amp; calm, composed fresh, never loops.<br>Game audio: excerpts from Midnight Forest, Haunted Rain, Gothic Cathedral, Fog Over the Moors, The Cellar, Witching Hour, Pumpkin Hollow, Candlelit Seance, Lantern Keeper, Graveyard Shift, Autumn Rain &amp; Crackling Fireplace.</footer>
+<footer>Loop Hunter v1.10 · AuraFlow — original soundscapes for sleep, focus &amp; calm, composed fresh, never loops.<br>Game audio: excerpts from Midnight Forest, Haunted Rain, Gothic Cathedral, Fog Over the Moors, The Cellar, Witching Hour, Pumpkin Hollow, Candlelit Seance, Lantern Keeper, Graveyard Shift, Autumn Rain, Crackling Fireplace, Mountain Stream, Harvest Cabin &amp; Rolling Thunderstorm.</footer>
 
 <script>
 "use strict";
-/* ---------- Loop Hunter v1.9 ----------
-   Pool: 56 segments cut from real AuraFlow masters (Midnight Forest,
+/* ---------- Loop Hunter v1.10 ----------
+   Pool: 68 segments cut from real AuraFlow masters (Midnight Forest,
    Haunted Rain, Gothic Cathedral, Fog Over the Moors, The Cellar,
    Witching Hour, Pumpkin Hollow, Candlelit Seance, Lantern Keeper,
-   Graveyard Shift, Autumn Rain, Crackling Fireplace). Each segment carries a landmark-salience tag
+   Graveyard Shift, Autumn Rain, Crackling Fireplace, Mountain Stream,
+   Harvest Cabin, Rolling Thunderstorm). Each segment carries a landmark-salience tag
    (SEG_SALIENCE: 1 = distinctive transient events, 0 = pure wash),
    measured by transient-contrast (P95-median)/mean of 50ms RMS frames
    with envelope spot-checks (method: files/research/brief-02). The
@@ -362,7 +365,7 @@
    while it plays. False tap or letting it finish = game over.   */
 
 var POOL = [];
-for (var i = 1; i <= 56; i++) POOL.push("segments/seg" + (i < 10 ? "0" + i : i) + ".mp3");
+for (var i = 1; i <= 68; i++) POOL.push("segments/seg" + (i < 10 ? "0" + i : i) + ".mp3");
 var GAME_URL = "https://questonryan-coder.github.io/loop-hunter/";
 var SITE_URL = "https://auraflowfocus.com";
 
@@ -380,7 +383,8 @@ var SEG_DUR = [0,
   10, 9,11, 8,12, 9,10,11, 11, 8,10,12, 9,11, 8,10, 9,12, 8,10,11, 8,12, 9,
    9,11,10,12, 9,11,10,12, 9,11,10,12, 9,11,10,12,
   10,10,10,10,10,10,10,10, // seg41-48 ffprobe-measured, all 10.00s
-  10,10,10,10,10,10,10,10]; // seg49-56 ffprobe-measured, all 10.00s
+  10,10,10,10,10,10,10,10, // seg49-56 ffprobe-measured, all 10.00s
+  10,10,10,10,10,10,10,10,10,10,10,10]; // seg57-68 ffprobe-measured, all 10.00s
 function segNum(src) { var m = /seg(\d+)\.mp3/.exec(src); return m ? parseInt(m[1], 10) : 0; }
 function segDur(src) { return SEG_DUR[segNum(src)] || 10; }
 /* ---------- v1.5: landmark salience tags (brief-02) ----------
@@ -396,7 +400,8 @@ var SEG_SALIENCE = [
   0, 0, 0, 0, 1, 1, 0, 1, 1, 1,
   1, 1, 1, 0, 0, 0, 1, 1, 1, 0,
   0, 1, 0, 0, 1, 1, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0]; // seg49-56 all low (rain/fireplace washes, measured 2026-11-10)
+  0, 0, 0, 0, 0, 0, 0, 0, // seg49-56 all low (rain/fireplace washes, measured 2026-11-10)
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; // seg57-68 all low (stream/cabin/thunder washes, measured 2026-11-24)
 function segSalient(src) { return !!SEG_SALIENCE[segNum(src)]; }
 function segSource(src) {
   var n = segNum(src);
@@ -412,6 +417,9 @@ function segSource(src) {
   if (n >= 46 && n <= 48) return "Graveyard Shift";
   if (n >= 49 && n <= 52) return "Autumn Rain";
   if (n >= 53 && n <= 56) return "Crackling Fireplace";
+  if (n >= 57 && n <= 60) return "Mountain Stream";
+  if (n >= 61 && n <= 64) return "Harvest Cabin";
+  if (n >= 65 && n <= 68) return "Rolling Thunderstorm";
   return null;
 }
 
@@ -1436,7 +1444,7 @@ function renderStats() {
     ["Best streak · daily", days(bst)],
     ["Fastest catch", s.fastestCatch !== null && s.fastestCatch !== undefined ? fmtClock(s.fastestCatch) : "—"],
     ["Closest near-miss", s.closestMiss !== null && s.closestMiss !== undefined ? s.closestMiss.toFixed(1) + "s" : "—"],
-    ["Sessions unlocked", unlockedList().length + " of 12"]
+    ["Sessions unlocked", unlockedList().length + " of 15"]
   ];
   var html = "";
   for (var i = 0; i < rows.length; i++) {
