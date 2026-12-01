@@ -246,6 +246,11 @@
       <div class="stats-grid" id="stats-body"></div>
       <p class="small">Streaks count Daily Challenge days (Phoenix time). Everything lives only in this browser — no account, no tracking.</p>
     </div>
+    <div class="card" id="history-card" style="display:none;">
+      <p style="margin-bottom:.2em;">📜 <b>Hunter's Log</b></p>
+      <p class="small">Your most recent hunts, newest first — kept only in this browser.</p>
+      <div class="stats-grid" id="history-list"></div>
+    </div>
     <div class="card" id="daily-home">
       <p style="font-size:1.15rem; margin-bottom:.2em;">☀️ <b>Daily Challenge</b></p>
       <p id="daily-label" style="margin:.2em 0;">Today's hunt</p>
@@ -313,7 +318,9 @@
       <img class="host-img small" src="assets/kong-host.webp" width="960" height="540" loading="lazy" alt="KONG on his stone throne">
       <p class="small" style="margin-top:0;">🦍 KONG thanks you for hunting his stream.</p>
       <p class="tipjar">☕ Enjoying the hunt? <a href="https://paypal.me/queston" target="_blank" rel="noopener">Tip the maker a coffee</a> — totally optional, always appreciated. The hunt stays free either way.</p>
+      <div class="sharetext" id="share-preview"></div>
       <button class="share" id="sharebtn">Share my hunt 📤</button>
+      <button class="share" id="copybtn">Copy result 📋</button>
       <button class="ghost" id="againbtn">Hunt again</button>
       <p class="small" id="share-note"></p>
     </div>
@@ -342,11 +349,11 @@
     </div>
   </section>
 </main>
-<footer>Loop Hunter v1.10 · AuraFlow — original soundscapes for sleep, focus &amp; calm, composed fresh, never loops.<br>Game audio: excerpts from Midnight Forest, Haunted Rain, Gothic Cathedral, Fog Over the Moors, The Cellar, Witching Hour, Pumpkin Hollow, Candlelit Seance, Lantern Keeper, Graveyard Shift, Autumn Rain, Crackling Fireplace, Mountain Stream, Harvest Cabin &amp; Rolling Thunderstorm.</footer>
+<footer>Loop Hunter v1.11 · AuraFlow — original soundscapes for sleep, focus &amp; calm, composed fresh, never loops.<br>Game audio: excerpts from Midnight Forest, Haunted Rain, Gothic Cathedral, Fog Over the Moors, The Cellar, Witching Hour, Pumpkin Hollow, Candlelit Seance, Lantern Keeper, Graveyard Shift, Autumn Rain, Crackling Fireplace, Mountain Stream, Harvest Cabin &amp; Rolling Thunderstorm.</footer>
 
 <script>
 "use strict";
-/* ---------- Loop Hunter v1.10 ----------
+/* ---------- Loop Hunter v1.11 ----------
    Pool: 68 segments cut from real AuraFlow masters (Midnight Forest,
    Haunted Rain, Gothic Cathedral, Fog Over the Moors, The Cellar,
    Witching Hour, Pumpkin Hollow, Candlelit Seance, Lantern Keeper,
@@ -1149,6 +1156,8 @@ function gameOver(_, reason, nm) {
       " · Your best streak: " + b.streak + " · Best score: " + b.score;
     $("daily-card").style.display = "none";
   }
+  recordHistory(); /* v1.11: Hunter's Log — exactly one entry per finished run */
+  renderSharePreview(); /* v1.11: show the exact share text on the result card */
   renderNearMiss(nm || null);
   renderUnlockCard();
   renderShelf();
@@ -1379,15 +1388,80 @@ $("againbtn").addEventListener("click", function () {
 });
 
 $("sharebtn").addEventListener("click", function () {
-  var text = state.mode === "timed"
-    ? "I caught " + state.streak + " loop" + (state.streak === 1 ? "" : "s") + " in 90 seconds in Loop Hunter's Timed Hunt — the AuraFlow game that dares you to find a repeat ⏱️ " + GAME_URL
-    : state.mode === "drift"
-    ? "I caught " + state.driftCatches + " loop" + (state.driftCatches === 1 ? "" : "s") + " drifting in Loop Hunter's Endless Drift — no clock, no game over, just the stream 🌊 " + GAME_URL
-    : "I caught " + state.streak + " loop" + (state.streak === 1 ? "" : "s") +
-    " and survived " + state.score + " segments in Loop Hunter — the AuraFlow game that dares you to find a repeat 🌙 " + GAME_URL;
+  var text = buildShareText(); /* v1.11: single source, same text as the preview box */
   if (navigator.share) {
     navigator.share({ title: "Loop Hunter 🌙", text: text }).catch(function () {});
   } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function () {
+      $("share-note").textContent = "Copied — paste it anywhere. 📋";
+    });
+  } else {
+    $("share-note").textContent = text;
+  }
+});
+
+/* ---------- v1.11: share-flow preview + Hunter's Log ----------
+   IMPROVE (share flow): the game-over card now SHOWS the exact share
+   text before you send it (share-preview box, same treatment as the
+   Daily card) and offers an explicit Copy button next to Share, so
+   desktop hunters — where navigator.share is often absent — get a
+   one-tap copy with confirmation instead of a silent fallback.
+   buildShareText() is the single source for both buttons.
+   ADD (Hunter's Log): every finished run appends one entry to
+   lh_history_v1 (newest first, capped at 12) and the home screen
+   shows the log card when entries exist. Local only, no tracking. */
+function buildShareText() {
+  if (state.mode === "timed")
+    return "I caught " + state.streak + " loop" + (state.streak === 1 ? "" : "s") + " in 90 seconds in Loop Hunter's Timed Hunt — the AuraFlow game that dares you to find a repeat ⏱️ " + GAME_URL;
+  if (state.mode === "drift")
+    return "I caught " + state.driftCatches + " loop" + (state.driftCatches === 1 ? "" : "s") + " drifting in Loop Hunter's Endless Drift — no clock, no game over, just the stream 🌊 " + GAME_URL;
+  if (state.mode === "daily") {
+    var store = dailyStore(), key = phoenixKey(), rec = (store.plays || {})[key];
+    return rec ? dailyShareText(rec, store, key)
+      : "Loop Hunter Daily — the AuraFlow game that dares you to find a repeat 🌙 " + GAME_URL;
+  }
+  return "I caught " + state.streak + " loop" + (state.streak === 1 ? "" : "s") +
+    " and survived " + state.score + " segments in Loop Hunter — the AuraFlow game that dares you to find a repeat 🌙 " + GAME_URL;
+}
+function renderSharePreview() {
+  var el = $("share-preview");
+  if (el) el.textContent = buildShareText();
+}
+function historyStore() {
+  try { return JSON.parse(localStorage.getItem("lh_history_v1") || "[]"); }
+  catch (e) { return []; }
+}
+function recordHistory() {
+  var modeLabel, text;
+  if (state.mode === "timed") { modeLabel = "Timed Hunt"; text = state.streak + " loop" + (state.streak === 1 ? "" : "s") + " in 90s"; }
+  else if (state.mode === "drift") { modeLabel = "Endless Drift"; text = state.driftCatches + " loop" + (state.driftCatches === 1 ? "" : "s") + " caught"; }
+  else if (state.mode === "daily") {
+    modeLabel = "Daily Challenge";
+    var store = dailyStore(), rec = (store.plays || {})[phoenixKey()];
+    text = rec ? (rec.outcome === "caught" ? "Caught in " : rec.outcome === "missed" ? "Slipped past at " : "False alarm at ") + fmtClock(rec.atTime) : "Played";
+  } else { modeLabel = "Free Hunt"; text = state.streak + " loop" + (state.streak === 1 ? "" : "s") + " · score " + state.score; }
+  var list = historyStore();
+  list.unshift({ when: phoenixLabel(), mode: modeLabel, text: text });
+  list = list.slice(0, 12);
+  try { localStorage.setItem("lh_history_v1", JSON.stringify(list)); } catch (e) {}
+  renderHistory();
+  return list;
+}
+function renderHistory() {
+  var card = $("history-card"), list = historyStore();
+  if (!card) return;
+  if (!list.length) { card.style.display = "none"; return; }
+  card.style.display = "block";
+  var html = "";
+  for (var i = 0; i < list.length; i++) {
+    html += '<div class="stat-row"><span>' + list[i].when + " · " + list[i].mode + "</span><b>" + list[i].text + "</b></div>";
+  }
+  $("history-list").innerHTML = html;
+}
+
+$("copybtn").addEventListener("click", function () {
+  var text = buildShareText();
+  if (navigator.clipboard) {
     navigator.clipboard.writeText(text).then(function () {
       $("share-note").textContent = "Copied — paste it anywhere. 📋";
     });
@@ -1637,6 +1711,7 @@ $("wavebtn").addEventListener("click", function () {
 
 /* ---------- v1.2 init ---------- */
 renderDailyHome();
+renderHistory(); /* v1.11 */
 renderShelf();
 renderWaveBtn();
 renderTimedBest(); /* v1.7 */

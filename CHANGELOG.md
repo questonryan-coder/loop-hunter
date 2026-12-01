@@ -1,5 +1,33 @@
 # Loop Hunter — Changelog
 
+## v1.11 — 2026-12-01 (weekly autopilot run) — share-flow preview/copy + Hunter's Log
+
+1. **Improve — share flow:** the game-over card now shows the exact share
+   text before you send it — a preview box (`id="share-preview"`, same
+   treatment as the Daily Challenge card) — plus an explicit
+   "Copy result 📋" button (`id="copybtn"`) next to Share, so desktop
+   hunters (where `navigator.share` is often absent) get a one-tap copy
+   with confirmation instead of a silent fallback. `buildShareText()` is
+   the single source for the preview, Share, and Copy across free /
+   timed / drift / daily modes; the per-mode texts are unchanged.
+2. **Add — Hunter's Log:** every finished run appends one entry to a
+   local log (`localStorage lh_history_v1`, newest first, capped at 12):
+   Phoenix date, mode (Free Hunt / Daily Challenge / Timed Hunt /
+   Endless Drift), and a one-line summary (loops caught, catch time, or
+   score). The home screen gains a "📜 Hunter's Log" card that appears
+   when entries exist. Local only — no account, no tracking, exactly
+   like the stats view. Pool unchanged at 68 segments: no new published
+   hour-long masters shipped since v1.10 to cut from (the newer audio
+   in the workspace is unpublished MAX beds and reel fragments, not
+   published sessions), so no segments were cut this run.
+
+Verified: Node DOM/Audio-stub harness 89/89 (harness-v111.js — all
+v1.10 regressions plus v1.11: static markers, exactly one history entry
+per finished run across the timed/free/drift E2Es in order, date labels,
+home log rendering, share preview == buildShareText() single source,
+Copy fallback, 12-entry cap); live recheck after push (see
+loop-hunter-log.jsonl).
+
 ## v1.10 — 2026-11-24 (weekly autopilot run) — funnel clarity + 12 new segments
 
 1. **Improve — game-over funnel clarity:** the result card now carries one
